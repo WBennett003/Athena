@@ -1,0 +1,6 @@
+Bootstrap: docker
+From: nvcr.io/nvidia/pytorch:24.12-py3
+
+%post
+    # Upgrade pip
+    pip install transformers==4.35.0

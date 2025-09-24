@@ -1,0 +1,51 @@
+Bootstrap: docker
+From: nvidia/cuda:11.8.0-cudnn8-devel-ubuntu22.04
+
+%post
+    # Ensure noninteractive installation
+    export DEBIAN_FRONTEND=noninteractive
+
+    # Update & install dependencies
+    apt-get update && apt-get install -y software-properties-common && \
+        add-apt-repository -y ppa:deadsnakes/ppa && \
+        apt-get install --no-install-recommends -y \
+            python3.10 \
+            python3-pip \
+            pipx \
+            vim \
+            make \
+            git \
+            wget && \
+        rm -rf /var/lib/apt/lists/*
+
+    # Create a virtual environment
+    python3.10 -m venv /opt/venv
+    chmod +x /opt/venv/bin/activate
+
+    . /opt/venv/bin/activate 
+
+    # Install Poetry inside venv
+    /opt/venv/bin/pip install poetry
+
+    git clone https://github.com/RosettaCommons/RFantibody.git /opt/RFantibody
+    cd /opt/RFantibody &&
+    awk '{ if ($0 ~ /^dgl *=/) print "dgl = \"*\""; else print $0 }' pyproject.toml > pyproject.tmp && mv pyproject.tmp pyproject.toml &&
+    currdir=$(cd `dirname $0` && pwd) &&
+    mkdir -p $currdir/dgl &&
+    cd $currdir/dgl &&
+
+    wget https://data.dgl.ai/wheels/torch-2.3/cu118/dgl-2.4.0%2Bcu118-cp310-cp310-manylinux1_x86_64.whl &&
+
+    # Build the USAlign binaries
+    cd $currdir/USalign &&
+    make &&
+
+    # Build the Python package
+    poetry install &&
+
+    echo "Setup successful."
+
+
+%environment
+    export PATH="/opt/venv/bin:$PATH"
+    export DEBIAN_FRONTEND=noninteractive

@@ -1,0 +1,52 @@
+Bootstrap: docker
+From: nvcr.io/nvidia/pytorch:25.04-py3
+
+%post
+    # Update and install system dependencies
+    apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
+        wget \
+        git \
+        && rm -rf /var/lib/apt/lists/*
+
+    # Install MMseqs2 (since pip/conda won’t handle it)
+    wget https://mmseqs.com/latest/mmseqs-linux-avx2.tar.gz && \
+        tar xvf mmseqs-linux-avx2.tar.gz && \
+        mv mmseqs*/mmseqs /usr/local/bin/ && \
+        rm -rf mmseqs*
+
+    # Install Python dependencies via pip
+    pip install --no-cache-dir \
+        transformers==4.48.3 \
+        python-dotenv==1.0.1 \
+        einops \
+        dm-tree \
+        lightning==2.5.0 \
+        loguru==0.7.2 \
+        hydra-core==1.3.1 \
+        numpy>=2.0 \
+        pandas==2.2.3 \
+        biopandas \
+        wandb==0.17.0 \
+        wget==3.2 \
+        tqdm==4.67.1 \
+        ml-collections==0.1.1 \
+        jaxtyping \
+        loralib \
+        biopython \
+        cpdb-protein==0.2.0 \
+        "pre-commit>=4.0.0" \
+        joblib==1.4.2 \
+        rich\
+        deepdiff \
+        multipledispatch \
+        plotly \
+        pydantic \
+        rich-click \
+        scikit-learn \
+        seaborn \
+        xarray 
+
+    pip install graphein biotite --no-deps
+    pip install torch_geometric torch_scatter torch_sparse torch_cluster -f https://data.pyg.org/whl/torch-2.7.0+cu118.html
+

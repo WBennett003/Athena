@@ -1,0 +1,48 @@
+Bootstrap: docker
+From: nvcr.io/nvidia/pytorch:24.08-py3
+
+%post
+apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
+        cmake \
+        git \
+        wget \
+        curl \
+        ca-certificates \
+        libssl-dev \
+        libffi-dev \
+        libxml2-dev \
+        libxslt1-dev \
+        zlib1g-dev \
+        && rm -rf /var/lib/apt/lists/*
+
+    # Make python3.10 default
+    
+    # Upgrade pip/setuptools
+    pip install --upgrade pip setuptools wheel
+
+    # Install core dependencies via pip
+    pip install \
+        scipy \
+        biopython \
+        tqdm \
+        natsort \
+        omegaconf \
+        gemmi \
+        rdkit-pypi \
+        einops \
+        hydra-core \
+        torchtyping \
+        dm-tree \
+        timm \
+        jaxtyping \
+        joblib \
+        torch_geometric
+
+    git clone https://github.com/fnachon/fampnn.git /opt/fampnn
+    chmod -R 777 /opt/fampnn
+    cd /opt/fampnn && pip install -e .
+
+%environment
+
+%runscript

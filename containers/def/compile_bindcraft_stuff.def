@@ -1,0 +1,44 @@
+Bootstrap: docker
+From: nvcr.io/nvidia/cuda-dl-base:25.06-cuda12.9-devel-ubuntu24.04
+
+%post
+    # Install wget to fetch Miniconda
+    apt-get update && \
+        apt-get install -y wget git libtool libboost-all-dev
+
+    apt-get update && \
+        apt-get install -y automake autotools-dev libgmp-dev &&\
+        apt-get clean && \
+        rm -rf /var/lib/apt/lists/*
+
+    export BOOST_ROOT=/usr
+    export BOOST_INCLUDEDIR=/usr/include
+    export BOOST_LIBRARYDIR=/usr/lib/aarch64-unkown-linux-gnu
+    export CXXFLAGS="-std=c++14"
+    
+    mkdir -p /opt/bindcraft
+    cd /opt/bindcraft
+
+    wget https://github.com/cmbi/dssp/archive/refs/tags/2.3.0.tar.gz 
+    tar -xvzf 2.3.0.tar.gz
+    cd dssp-2.3.0/
+    bash autogen.sh
+    ./configure --with-boost=$BOOST_ROOT
+    make -j 12 FC=gfortran
+    echo $PWD
+    mv mkdssp /opt/bindcraft/dssp
+    cd ..
+
+    #compile dalphaball to arm
+    git clone https://github.com/outpace-bio/DAlphaBall.git
+    cd DAlphaBall/src
+    # edit makefile, add FC=gfortran and the beginning
+    make FC=gfortran
+    mv DAlphaBall.gcc /opt/bindcraft/DAlphaBall.gcc 
+    
+    cd /opt/bindcraft/
+
+    chmod +x dssp
+    chmod +x DAlphaBall.gcc
+    
+

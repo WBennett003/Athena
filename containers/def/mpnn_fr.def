@@ -1,0 +1,15 @@
+Bootstrap: docker
+From: nvcr.io/nvidia/pytorch:23.10-py3
+
+%files
+    /scratch/u5aq/wbennett.u5aq/programs/pyrosetta/PyRosetta4.Release.python311.linux.release-387/ /opt/pyrosetta/
+
+%post
+    apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y \
+        libstdc++6 zlib1g
+
+    cd /opt/pyrosetta
+    chmod 777 PyRosetta4.Release.python311.linux.release-387.tar.bz2
+    tar -xf PyRosetta4.Release.python311.linux.release-387.tar.bz2
+    cd PyRosetta4.Release.python311.linux.release-387/setup && python setup.py install
+    pip install ml-collections biopython 
