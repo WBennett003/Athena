@@ -1,0 +1,9 @@
+Bootstrap: docker
+From: nvcr.io/nvidia/pytorch:24.12-py3
+
+%post
+    pip install boltz==2.1.1
+
+%environment
+
+%runscript
